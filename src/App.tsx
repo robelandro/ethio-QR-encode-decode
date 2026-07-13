@@ -821,6 +821,19 @@ function App() {
 
                       <div>
                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                          Mobile / Phone Number (e.g. For Mobile Top-Up)
+                        </label>
+                        <input
+                          type="text"
+                          value={options.additionalData.mobileNumber || ''}
+                          onChange={(e) => updateAdditionalData('mobileNumber', e.target.value)}
+                          placeholder="e.g. 0911234567"
+                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                           Bill / Invoice number
                         </label>
                         <input
