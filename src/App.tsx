@@ -6,6 +6,19 @@ import { ETHIOPIAN_BANKS } from './utils/ethiopianBanks';
 import { parseEMVCo } from './utils/emvcoInspector';
 import { QR_PRESETS } from './utils/presets';
 import {
+  Card,
+  Tabs,
+  TextField,
+  Label,
+  Input,
+  TextArea,
+  Alert,
+  Button,
+  Select,
+  ListBox,
+  ListBoxItem
+} from '@heroui/react';
+import {
   QrCode,
   Upload,
   RefreshCw,
@@ -46,7 +59,7 @@ function App() {
   const [options, setOptions] = useState<EthioQROptions>({ ...DEFAULT_OPTIONS });
 
   // UI state
-  const [activeTab, setActiveTab] = useState<'create' | 'presets'>('create');
+  const [activeTab, setActiveTab] = useState<string>('create');
   const [rawPayloadInput, setRawPayloadInput] = useState('');
   const [decodeError, setDecodeError] = useState<string | null>(null);
   const [decodeSuccess, setDecodeSuccess] = useState(false);
@@ -256,7 +269,7 @@ function App() {
   const handleConvenienceFeeChange = (type: 'none' | 'prompt' | 'fixed' | 'percentage', value?: string) => {
     setOptions((prev) => {
       if (type === 'none') {
-        const { convenienceFee, ...rest } = prev;
+        const { convenienceFee: _unused, ...rest } = prev;
         return rest as EthioQROptions;
       }
       if (type === 'prompt') {
@@ -275,21 +288,21 @@ function App() {
   // Remove elements helper
   const removeConvenienceFee = () => {
     setOptions((prev) => {
-      const { convenienceFee, ...rest } = prev;
+      const { convenienceFee: _unused, ...rest } = prev;
       return rest as EthioQROptions;
     });
   };
 
   const removeAdditionalData = () => {
     setOptions((prev) => {
-      const { additionalData, ...rest } = prev;
+      const { additionalData: _unused, ...rest } = prev;
       return rest as EthioQROptions;
     });
   };
 
   const removeLanguageTemplate = () => {
     setOptions((prev) => {
-      const { languageTemplate, ...rest } = prev;
+      const { languageTemplate: _unused, ...rest } = prev;
       return rest as EthioQROptions;
     });
   };
@@ -315,27 +328,29 @@ function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setActiveTab('create')}
-              className={`px-4 py-2 text-sm font-semibold rounded-lg transition-all ${
-                activeTab === 'create'
-                  ? 'bg-slate-800 text-white border border-slate-700 shadow-inner'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+          <div className="flex items-center">
+            <Tabs
+              variant="secondary"
+              selectedKey={activeTab}
+              onSelectionChange={(key) => setActiveTab(String(key))}
             >
-              Decoder & Generator Dashboard
-            </button>
-            <button
-              onClick={() => setActiveTab('presets')}
-              className={`px-4 py-2 text-sm font-semibold rounded-lg transition-all ${
-                activeTab === 'presets'
-                  ? 'bg-slate-800 text-white border border-slate-700 shadow-inner'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Interactive Presets
-            </button>
+              <Tabs.ListContainer>
+                <Tabs.List aria-label="Navigation Tabs" className="flex gap-2">
+                  <Tabs.Tab
+                    id="create"
+                    className="text-slate-400 data-[selected=true]:text-white font-semibold cursor-pointer py-1.5 px-3 transition-colors"
+                  >
+                    Decoder & Generator Dashboard
+                  </Tabs.Tab>
+                  <Tabs.Tab
+                    id="presets"
+                    className="text-slate-400 data-[selected=true]:text-white font-semibold cursor-pointer py-1.5 px-3 transition-colors"
+                  >
+                    Interactive Presets
+                  </Tabs.Tab>
+                </Tabs.List>
+              </Tabs.ListContainer>
+            </Tabs>
           </div>
         </div>
       </header>
@@ -345,17 +360,19 @@ function App() {
         {activeTab === 'presets' ? (
           /* Presets View */
           <div className="lg:col-span-12 space-y-6">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-              <div className="flex items-center gap-2.5 mb-4 text-indigo-400">
-                <Sparkles className="w-6 h-6" />
-                <h2 className="text-xl font-bold">Standard Ethiopian payment QR Presets</h2>
-              </div>
-              <p className="text-slate-400 text-sm max-w-3xl mb-6">
-                EthioQR is compliant with the National Bank of Ethiopia (NBE) and EthSwitch interoperable P2M standards.
-                Select one of the validated EMVCo-compliant templates below to inspect, customize, or regenerate instantly.
-              </p>
+            <Card variant="secondary" className="border border-slate-800 bg-slate-900 shadow-xl">
+              <Card.Header>
+                <div className="flex items-center gap-2.5 text-indigo-400">
+                  <Sparkles className="w-6 h-6" />
+                  <Card.Title className="text-xl font-bold text-white">Standard Ethiopian payment QR Presets</Card.Title>
+                </div>
+                <Card.Description className="text-slate-400 text-sm max-w-3xl">
+                  EthioQR is compliant with the National Bank of Ethiopia (NBE) and EthSwitch interoperable P2M standards.
+                  Select one of the validated EMVCo-compliant templates below to inspect, customize, or regenerate instantly.
+                </Card.Description>
+              </Card.Header>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card.Content className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
                 {QR_PRESETS.map((preset) => (
                   <div
                     key={preset.name}
@@ -401,18 +418,20 @@ function App() {
                     </div>
 
                     <div className="mt-5 pt-3 border-t border-slate-900/60 flex justify-end">
-                      <button
-                        onClick={() => handleLoadPreset(preset.options)}
-                        className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition shadow-md shadow-indigo-600/10"
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onPress={() => handleLoadPreset(preset.options)}
+                        className="flex items-center gap-1.5 shadow-md shadow-indigo-600/10 text-xs font-bold"
                       >
                         Load and Edit
                         <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ))}
-              </div>
-            </div>
+              </Card.Content>
+            </Card>
           </div>
         ) : (
           /* Decoder & Generator Dashboard View */
@@ -421,16 +440,18 @@ function App() {
             <div className="lg:col-span-7 space-y-6">
 
               {/* Decode Box */}
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-                <div className="flex items-center gap-2 mb-3 text-indigo-400">
-                  <Upload className="w-5 h-5" />
-                  <h2 className="text-base font-bold">Import / Decode Existing EthioQR</h2>
-                </div>
-                <p className="text-xs text-slate-400 mb-4">
-                  Upload a payment QR image, or paste an EMVCo payload string to extract merchant credentials, payments, and extra tags instantly.
-                </p>
+              <Card variant="secondary" className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <Card.Header className="pb-2">
+                  <div className="flex items-center gap-2 text-indigo-400">
+                    <Upload className="w-5 h-5" />
+                    <Card.Title className="text-base font-bold text-white">Import / Decode Existing EthioQR</Card.Title>
+                  </div>
+                  <Card.Description className="text-xs text-slate-400">
+                    Upload a payment QR image, or paste an EMVCo payload string to extract merchant credentials, payments, and extra tags instantly.
+                  </Card.Description>
+                </Card.Header>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Card.Content className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* File Upload Box */}
                   <div
                     onClick={() => fileInputRef.current?.click()}
@@ -450,52 +471,68 @@ function App() {
 
                   {/* Raw Payload Input Box */}
                   <form onSubmit={handleRawPayloadSubmit} className="flex flex-col gap-2">
-                    <textarea
-                      value={rawPayloadInput}
-                      onChange={(e) => setRawPayloadInput(e.target.value)}
-                      placeholder="Paste raw EMVCo payload (e.g. 00020101021128520032...)"
-                      className="flex-1 w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-[11px] font-mono focus:outline-none focus:border-indigo-500 resize-none min-h-[80px]"
-                    />
-                    <button
+                    <TextField fullWidth className="flex-1 flex flex-col gap-1">
+                      <TextArea
+                        value={rawPayloadInput}
+                        onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setRawPayloadInput(e.target.value)}
+                        placeholder="Paste raw EMVCo payload (e.g. 00020101021128520032...)"
+                        className="flex-1 w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-[11px] font-mono focus:outline-none focus:border-indigo-500 resize-none min-h-[80px]"
+                      />
+                    </TextField>
+                    <Button
                       type="submit"
-                      disabled={!rawPayloadInput.trim()}
-                      className="w-full py-1.5 px-3 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5"
+                      variant="primary"
+                      size="sm"
+                      isDisabled={!rawPayloadInput.trim()}
+                      className="w-full text-xs font-bold transition flex items-center justify-center gap-1.5"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       Decode String
-                    </button>
+                    </Button>
                   </form>
-                </div>
+                </Card.Content>
 
-                {decodeError && (
-                  <div className="mt-3 p-2.5 bg-red-950/50 border border-red-500/30 text-red-400 rounded-xl text-xs flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-                    <span>{decodeError}</span>
-                  </div>
-                )}
+                <Card.Footer className="pt-0 flex flex-col gap-2">
+                  {decodeError && (
+                    <Alert status="danger" className="w-full">
+                      <Alert.Indicator>
+                        <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                      </Alert.Indicator>
+                      <Alert.Content>
+                        <Alert.Description>{decodeError}</Alert.Description>
+                      </Alert.Content>
+                    </Alert>
+                  )}
 
-                {decodeSuccess && (
-                  <div className="mt-3 p-2.5 bg-emerald-950/50 border border-emerald-500/30 text-emerald-400 rounded-xl text-xs flex items-center gap-2">
-                    <Check className="w-4 h-4 flex-shrink-0" />
-                    <span>QR successfully decoded! You can now edit the credentials below.</span>
-                  </div>
-                )}
-              </div>
+                  {decodeSuccess && (
+                    <Alert status="success" className="w-full">
+                      <Alert.Indicator>
+                        <Check className="w-4 h-4 flex-shrink-0" />
+                      </Alert.Indicator>
+                      <Alert.Content>
+                        <Alert.Description>QR successfully decoded! You can now edit the credentials below.</Alert.Description>
+                      </Alert.Content>
+                    </Alert>
+                  )}
+                </Card.Footer>
+              </Card>
 
               {/* Edit Options Form */}
               <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                   <div className="flex items-center gap-2 text-indigo-400">
                     <QrCode className="w-5 h-5" />
-                    <h2 className="text-base font-bold">QR Credentials & Metadata</h2>
+                    <h2 className="text-base font-bold text-white">QR Credentials & Metadata</h2>
                   </div>
-                  <button
-                    onClick={() => setOptions({ ...DEFAULT_OPTIONS })}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onPress={() => setOptions({ ...DEFAULT_OPTIONS })}
                     className="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Reset Form
-                  </button>
+                  </Button>
                 </div>
 
                 {/* QR Type Selection */}
@@ -540,76 +577,90 @@ function App() {
                     </div>
                   </div>
 
-                  {/* Bank Select Helper */}
+                  {/* Bank Select Helper using HeroUI Select */}
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-                      Quick Bank Setup (Prefills BIC)
-                    </label>
-                    <select
-                      value={ETHIOPIAN_BANKS.find(b => b.bic === options.ipsEtAccount.bic)?.bic || ''}
-                      onChange={(e) => {
-                        const bank = ETHIOPIAN_BANKS.find(b => b.bic === e.target.value);
-                        if (bank) {
-                          updateAccount('bic', bank.bic);
+                    <Select
+                      placeholder="-- Choose Ethiopian Bank / Wallet --"
+                      className="w-full"
+                      value={options.ipsEtAccount.bic}
+                      onChange={(bicVal) => {
+                        if (typeof bicVal === 'string') {
+                          updateAccount('bic', bicVal);
                         }
                       }}
-                      className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-medium text-slate-300 focus:outline-none focus:border-indigo-500"
                     >
-                      <option value="">-- Choose Ethiopian Bank / Wallet --</option>
-                      {ETHIOPIAN_BANKS.map(bank => (
-                        <option key={bank.bic} value={bank.bic}>
-                          {bank.name}
-                        </option>
-                      ))}
-                    </select>
+                      <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                        Quick Bank Setup (Prefills BIC)
+                      </Label>
+                      <Select.Trigger className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-300">
+                        <Select.Value />
+                        <Select.Indicator />
+                      </Select.Trigger>
+                      <Select.Popover>
+                        <ListBox className="bg-slate-900 border border-slate-800 rounded-lg max-h-60 overflow-y-auto">
+                          {ETHIOPIAN_BANKS.map(bank => (
+                            <ListBoxItem key={bank.bic} id={bank.bic} textValue={bank.name} className="p-2 text-xs text-slate-300 hover:bg-slate-800 rounded cursor-pointer">
+                              {bank.name}
+                            </ListBoxItem>
+                          ))}
+                        </ListBox>
+                      </Select.Popover>
+                    </Select>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                    <TextField className="flex flex-col gap-1">
+                      <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                         Bank BIC (8 or 11 chars)
-                      </label>
-                      <input
+                      </Label>
+                      <Input
                         type="text"
                         value={options.ipsEtAccount.bic}
-                        onChange={(e) => updateAccount('bic', e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateAccount('bic', e.target.value)}
                         placeholder="e.g. CBETETAA"
                         maxLength={11}
                         className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
                       />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                    </TextField>
+
+                    <TextField className="flex flex-col gap-1">
+                      <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                         Account Number
-                      </label>
-                      <input
+                      </Label>
+                      <Input
                         type="text"
                         value={options.ipsEtAccount.accountNumber}
-                        onChange={(e) => updateAccount('accountNumber', e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateAccount('accountNumber', e.target.value)}
                         placeholder="e.g. 1000123456789"
                         maxLength={24}
                         className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
                       />
-                    </div>
+                    </TextField>
+
                     <div className="md:col-span-2">
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center justify-between">
-                        <span>GUID Identifier (32 Hex Chars)</span>
-                        <button
-                          type="button"
-                          onClick={() => updateAccount('guid', '581b314e257f41bfbbdc6384daa31d16')}
-                          className="text-[9px] text-indigo-400 hover:underline"
-                        >
-                          Use default Guid
-                        </button>
-                      </label>
-                      <input
-                        type="text"
-                        value={options.ipsEtAccount.guid}
-                        onChange={(e) => updateAccount('guid', e.target.value)}
-                        placeholder="e.g. 581b314e257f41bfbbdc6384daa31d16"
-                        maxLength={32}
-                        className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
-                      />
+                      <TextField className="flex flex-col gap-1">
+                        <div className="flex items-center justify-between">
+                          <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                            GUID Identifier (32 Hex Chars)
+                          </Label>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onPress={() => updateAccount('guid', '581b314e257f41bfbbdc6384daa31d16')}
+                            className="text-[9px] text-indigo-400 hover:underline p-0 h-auto"
+                          >
+                            Use default Guid
+                          </Button>
+                        </div>
+                        <Input
+                          type="text"
+                          value={options.ipsEtAccount.guid}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateAccount('guid', e.target.value)}
+                          placeholder="e.g. 581b314e257f41bfbbdc6384daa31d16"
+                          maxLength={32}
+                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                        />
+                      </TextField>
                     </div>
                   </div>
                 </div>
@@ -622,63 +673,63 @@ function App() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                    <TextField className="flex flex-col gap-1">
+                      <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                         Merchant Name (Max 25 chars)
-                      </label>
-                      <input
+                      </Label>
+                      <Input
                         type="text"
                         value={options.merchantName}
-                        onChange={(e) => setOptions((prev) => ({ ...prev, merchantName: e.target.value }))}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setOptions((prev) => ({ ...prev, merchantName: e.target.value }))}
                         placeholder="e.g. Tewodros Shop"
                         maxLength={25}
                         className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-medium text-slate-200 focus:outline-none focus:border-indigo-500"
                       />
-                    </div>
+                    </TextField>
 
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                    <TextField className="flex flex-col gap-1">
+                      <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                         Merchant City (Max 15 chars)
-                      </label>
-                      <input
+                      </Label>
+                      <Input
                         type="text"
                         value={options.merchantCity}
-                        onChange={(e) => setOptions((prev) => ({ ...prev, merchantCity: e.target.value }))}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setOptions((prev) => ({ ...prev, merchantCity: e.target.value }))}
                         placeholder="e.g. ADDIS ABABA"
                         maxLength={15}
                         className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-medium text-slate-200 focus:outline-none focus:border-indigo-500"
                       />
-                    </div>
+                    </TextField>
 
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                    <TextField className="flex flex-col gap-1">
+                      <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                         Category Code (MCC Tag 52)
-                      </label>
-                      <input
+                      </Label>
+                      <Input
                         type="text"
                         value={options.merchantCategoryCode}
-                        onChange={(e) => setOptions((prev) => ({ ...prev, merchantCategoryCode: e.target.value }))}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setOptions((prev) => ({ ...prev, merchantCategoryCode: e.target.value }))}
                         placeholder="e.g. 5999"
                         maxLength={4}
                         className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
                       />
-                    </div>
+                    </TextField>
 
                     {options.type === 'Dynamic' && (
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1 text-emerald-400">
+                      <TextField className="flex flex-col gap-1">
+                        <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 text-emerald-400">
                           <DollarSign className="w-3 h-3" />
                           <span>Amount (ETB - Birr)</span>
-                        </label>
-                        <input
+                        </Label>
+                        <Input
                           type="number"
                           step="0.01"
                           value={options.amount !== undefined ? options.amount : ''}
-                          onChange={(e) => setOptions((prev) => ({ ...prev, amount: e.target.value }))}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setOptions((prev) => ({ ...prev, amount: e.target.value }))}
                           placeholder="e.g. 450.00"
                           className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono font-bold text-slate-200 focus:outline-none focus:border-indigo-500"
                         />
-                      </div>
+                      </TextField>
                     )}
                   </div>
                 </div>
@@ -691,88 +742,81 @@ function App() {
                       <span>Convenience Fees / Tip (Tags 55-57)</span>
                     </span>
                     {options.convenienceFee ? (
-                      <button
-                        type="button"
-                        onClick={removeConvenienceFee}
-                        className="text-[10px] text-red-400 hover:underline flex items-center gap-0.5"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onPress={removeConvenienceFee}
+                        className="text-[10px] text-red-400 hover:underline flex items-center gap-0.5 p-0 h-auto"
                       >
                         <Trash2 className="w-3 h-3" /> Disable
-                      </button>
+                      </Button>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => handleConvenienceFeeChange('prompt')}
-                        className="text-[10px] text-indigo-400 hover:underline flex items-center gap-0.5"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onPress={() => handleConvenienceFeeChange('prompt')}
+                        className="text-[10px] text-indigo-400 hover:underline flex items-center gap-0.5 p-0 h-auto"
                       >
                         <Plus className="w-3 h-3" /> Add convenience fee
-                      </button>
+                      </Button>
                     )}
                   </div>
 
                   {options.convenienceFee && (
                     <div className="space-y-3 pt-1">
                       <div className="grid grid-cols-3 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleConvenienceFeeChange('prompt')}
-                          className={`py-2 px-2.5 rounded-lg border text-center text-xs font-semibold ${
-                            options.convenienceFee.type === 'prompt'
-                              ? 'border-indigo-500 bg-indigo-500/10 text-white'
-                              : 'border-slate-800 bg-slate-950 text-slate-400'
-                          }`}
+                        <Button
+                          variant={options.convenienceFee.type === 'prompt' ? 'primary' : 'secondary'}
+                          size="sm"
+                          onPress={() => handleConvenienceFeeChange('prompt')}
+                          className="text-xs font-semibold"
                         >
                           User Prompt
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleConvenienceFeeChange('fixed', '10')}
-                          className={`py-2 px-2.5 rounded-lg border text-center text-xs font-semibold ${
-                            options.convenienceFee.type === 'fixed'
-                              ? 'border-indigo-500 bg-indigo-500/10 text-white'
-                              : 'border-slate-800 bg-slate-950 text-slate-400'
-                          }`}
+                        </Button>
+                        <Button
+                          variant={options.convenienceFee.type === 'fixed' ? 'primary' : 'secondary'}
+                          size="sm"
+                          onPress={() => handleConvenienceFeeChange('fixed', '10')}
+                          className="text-xs font-semibold"
                         >
                           Fixed Value
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleConvenienceFeeChange('percentage', '5')}
-                          className={`py-2 px-2.5 rounded-lg border text-center text-xs font-semibold ${
-                            options.convenienceFee.type === 'percentage'
-                              ? 'border-indigo-500 bg-indigo-500/10 text-white'
-                              : 'border-slate-800 bg-slate-950 text-slate-400'
-                          }`}
+                        </Button>
+                        <Button
+                          variant={options.convenienceFee.type === 'percentage' ? 'primary' : 'secondary'}
+                          size="sm"
+                          onPress={() => handleConvenienceFeeChange('percentage', '5')}
+                          className="text-xs font-semibold"
                         >
                           Percentage
-                        </button>
+                        </Button>
                       </div>
 
                       {options.convenienceFee.type === 'fixed' && (
-                        <div>
-                          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                        <TextField className="flex flex-col gap-1">
+                          <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                             Fixed convenience amount (Birr)
-                          </label>
-                          <input
+                          </Label>
+                          <Input
                             type="text"
                             value={(options.convenienceFee as any).amount || ''}
-                            onChange={(e) => handleConvenienceFeeChange('fixed', e.target.value)}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleConvenienceFeeChange('fixed', e.target.value)}
                             className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
                           />
-                        </div>
+                        </TextField>
                       )}
 
                       {options.convenienceFee.type === 'percentage' && (
-                        <div>
-                          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                        <TextField className="flex flex-col gap-1">
+                          <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                             Percentage Tip value (e.g. 5 = 5%)
-                          </label>
-                          <input
+                          </Label>
+                          <Input
                             type="text"
                             value={(options.convenienceFee as any).percent || ''}
-                            onChange={(e) => handleConvenienceFeeChange('percentage', e.target.value)}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleConvenienceFeeChange('percentage', e.target.value)}
                             className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
                           />
-                        </div>
+                        </TextField>
                       )}
                     </div>
                   )}
@@ -786,113 +830,115 @@ function App() {
                       <span>Additional Metadata / Invoicing (Tag 62)</span>
                     </span>
                     {options.additionalData ? (
-                      <button
-                        type="button"
-                        onClick={removeAdditionalData}
-                        className="text-[10px] text-red-400 hover:underline flex items-center gap-0.5"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onPress={removeAdditionalData}
+                        className="text-[10px] text-red-400 hover:underline flex items-center gap-0.5 p-0 h-auto"
                       >
                         <Trash2 className="w-3 h-3" /> Disable
-                      </button>
+                      </Button>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => updateAdditionalData('purposeOfTransaction', 'Payment')}
-                        className="text-[10px] text-indigo-400 hover:underline flex items-center gap-0.5"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onPress={() => updateAdditionalData('purposeOfTransaction', 'Payment')}
+                        className="text-[10px] text-indigo-400 hover:underline flex items-center gap-0.5 p-0 h-auto"
                       >
                         <Plus className="w-3 h-3" /> Enable Tag 62
-                      </button>
+                      </Button>
                     )}
                   </div>
 
                   {options.additionalData && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                      <TextField className="flex flex-col gap-1">
+                        <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                           Purpose of transaction
-                        </label>
-                        <input
+                        </Label>
+                        <Input
                           type="text"
                           value={options.additionalData.purposeOfTransaction || ''}
-                          onChange={(e) => updateAdditionalData('purposeOfTransaction', e.target.value)}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateAdditionalData('purposeOfTransaction', e.target.value)}
                           placeholder="Mandatory per EthSwitch"
                           className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
                         />
-                      </div>
+                      </TextField>
 
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                      <TextField className="flex flex-col gap-1">
+                        <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                           Mobile / Phone Number (e.g. For Mobile Top-Up)
-                        </label>
-                        <input
+                        </Label>
+                        <Input
                           type="text"
                           value={options.additionalData.mobileNumber || ''}
-                          onChange={(e) => updateAdditionalData('mobileNumber', e.target.value)}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateAdditionalData('mobileNumber', e.target.value)}
                           placeholder="e.g. 0911234567"
                           className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
                         />
-                      </div>
+                      </TextField>
 
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                      <TextField className="flex flex-col gap-1">
+                        <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                           Bill / Invoice number
-                        </label>
-                        <input
+                        </Label>
+                        <Input
                           type="text"
                           value={options.additionalData.billNumber || ''}
-                          onChange={(e) => updateAdditionalData('billNumber', e.target.value)}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateAdditionalData('billNumber', e.target.value)}
                           className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
                         />
-                      </div>
+                      </TextField>
 
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                      <TextField className="flex flex-col gap-1">
+                        <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                           Store / Branch label
-                        </label>
-                        <input
+                        </Label>
+                        <Input
                           type="text"
                           value={options.additionalData.storeLabel || ''}
-                          onChange={(e) => updateAdditionalData('storeLabel', e.target.value)}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateAdditionalData('storeLabel', e.target.value)}
                           className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
                         />
-                      </div>
+                      </TextField>
 
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                      <TextField className="flex flex-col gap-1">
+                        <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                           Due Date (DDMMYYYY)
-                        </label>
-                        <input
+                        </Label>
+                        <Input
                           type="text"
                           value={options.additionalData.dueDate || ''}
-                          onChange={(e) => updateAdditionalData('dueDate', e.target.value)}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateAdditionalData('dueDate', e.target.value)}
                           placeholder="e.g. 31122024"
                           maxLength={8}
                           className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
                         />
-                      </div>
+                      </TextField>
 
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                      <TextField className="flex flex-col gap-1">
+                        <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                           Amount after due date
-                        </label>
-                        <input
+                        </Label>
+                        <Input
                           type="text"
                           value={options.additionalData.amountAfterDueDate || ''}
-                          onChange={(e) => updateAdditionalData('amountAfterDueDate', e.target.value)}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateAdditionalData('amountAfterDueDate', e.target.value)}
                           className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
                         />
-                      </div>
+                      </TextField>
 
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                      <TextField className="flex flex-col gap-1">
+                        <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                           Terminal / POS ID
-                        </label>
-                        <input
+                        </Label>
+                        <Input
                           type="text"
                           value={options.additionalData.terminalLabel || ''}
-                          onChange={(e) => updateAdditionalData('terminalLabel', e.target.value)}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateAdditionalData('terminalLabel', e.target.value)}
                           className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
                         />
-                      </div>
+                      </TextField>
                     </div>
                   )}
                 </div>
@@ -905,50 +951,52 @@ function App() {
                       <span>Alternate Language / Amharic (Tag 64)</span>
                     </span>
                     {options.languageTemplate ? (
-                      <button
-                        type="button"
-                        onClick={removeLanguageTemplate}
-                        className="text-[10px] text-red-400 hover:underline flex items-center gap-0.5"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onPress={removeLanguageTemplate}
+                        className="text-[10px] text-red-400 hover:underline flex items-center gap-0.5 p-0 h-auto"
                       >
                         <Trash2 className="w-3 h-3" /> Disable
-                      </button>
+                      </Button>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => updateLanguageTemplate('alternateMerchantName', 'ቴዎድሮስ')}
-                        className="text-[10px] text-indigo-400 hover:underline flex items-center gap-0.5"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onPress={() => updateLanguageTemplate('alternateMerchantName', 'ቴዎድሮስ')}
+                        className="text-[10px] text-indigo-400 hover:underline flex items-center gap-0.5 p-0 h-auto"
                       >
                         <Plus className="w-3 h-3" /> Add Amharic Alternate
-                      </button>
+                      </Button>
                     )}
                   </div>
 
                   {options.languageTemplate && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                      <TextField className="flex flex-col gap-1">
+                        <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                           Lang preference (defaults to AM)
-                        </label>
-                        <input
+                        </Label>
+                        <Input
                           type="text"
                           value={options.languageTemplate.languagePreference}
-                          onChange={(e) => updateLanguageTemplate('languagePreference', e.target.value)}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateLanguageTemplate('languagePreference', e.target.value)}
                           className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold text-slate-200 focus:outline-none focus:border-indigo-500"
                         />
-                      </div>
+                      </TextField>
 
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                      <TextField className="flex flex-col gap-1">
+                        <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                           Alternate Merchant Name (Amharic)
-                        </label>
-                        <input
+                        </Label>
+                        <Input
                           type="text"
                           value={options.languageTemplate.alternateMerchantName}
-                          onChange={(e) => updateLanguageTemplate('alternateMerchantName', e.target.value)}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateLanguageTemplate('alternateMerchantName', e.target.value)}
                           placeholder="e.g. ቴዎድሮስ ሱፐርማርኬት"
                           className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500"
                         />
-                      </div>
+                      </TextField>
                     </div>
                   )}
                 </div>
@@ -962,45 +1010,47 @@ function App() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="md:col-span-2">
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-                        End-to-End Transaction ID (Tag 84)
-                      </label>
-                      <input
-                        type="text"
-                        value={options.endToEndId || ''}
-                        onChange={(e) => setOptions((prev) => ({ ...prev, endToEndId: e.target.value }))}
-                        placeholder="e.g. E2E20240427TAXRTP00000000001"
-                        maxLength={35}
-                        className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
-                      />
+                      <TextField className="flex flex-col gap-1">
+                        <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                          End-to-End Transaction ID (Tag 84)
+                        </Label>
+                        <Input
+                          type="text"
+                          value={options.endToEndId || ''}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setOptions((prev) => ({ ...prev, endToEndId: e.target.value }))}
+                          placeholder="e.g. E2E20240427TAXRTP00000000001"
+                          maxLength={35}
+                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                        />
+                      </TextField>
                     </div>
 
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                    <TextField className="flex flex-col gap-1">
+                      <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                         Transaction Context (Tag 80)
-                      </label>
-                      <input
+                      </Label>
+                      <Input
                         type="text"
                         value={options.transactionContext || ''}
-                        onChange={(e) => setOptions((prev) => ({ ...prev, transactionContext: e.target.value }))}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setOptions((prev) => ({ ...prev, transactionContext: e.target.value }))}
                         placeholder="Free text - Max 50 chars"
                         maxLength={50}
                         className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
                       />
-                    </div>
+                    </TextField>
 
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                    <TextField className="flex flex-col gap-1">
+                      <Label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                         Transaction Type Code (TTC Tag 85)
-                      </label>
-                      <input
+                      </Label>
+                      <Input
                         type="text"
                         value={options.transactionTypeCode || ''}
-                        onChange={(e) => setOptions((prev) => ({ ...prev, transactionTypeCode: e.target.value }))}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setOptions((prev) => ({ ...prev, transactionTypeCode: e.target.value }))}
                         placeholder="e.g. TTC value"
                         className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
                       />
-                    </div>
+                    </TextField>
                   </div>
                 </div>
 
@@ -1074,13 +1124,15 @@ function App() {
 
                 {/* Download and Share Controls */}
                 <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => copyToClipboard(qrPayload)}
-                    className="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5"
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    onPress={() => copyToClipboard(qrPayload)}
+                    className="w-full font-bold transition flex items-center justify-center gap-1.5"
                   >
                     {copiedPayload ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
                     <span>{copiedPayload ? 'Copied' : 'Copy Payload'}</span>
-                  </button>
+                  </Button>
 
                   <a
                     href={qrBase64}
