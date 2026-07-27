@@ -6,6 +6,20 @@ import { ETHIOPIAN_BANKS } from './utils/ethiopianBanks';
 import { parseEMVCo } from './utils/emvcoInspector';
 import { QR_PRESETS } from './utils/presets';
 import {
+  Button,
+  Alert,
+  AlertTitle,
+  AlertDescription,
+  TextField,
+  Input,
+  TextArea,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  CardDescription
+} from '@heroui/react';
+import {
   QrCode,
   Upload,
   RefreshCw,
@@ -256,7 +270,7 @@ function App() {
   const handleConvenienceFeeChange = (type: 'none' | 'prompt' | 'fixed' | 'percentage', value?: string) => {
     setOptions((prev) => {
       if (type === 'none') {
-        const { convenienceFee, ...rest } = prev;
+        const { convenienceFee: _, ...rest } = prev;
         return rest as EthioQROptions;
       }
       if (type === 'prompt') {
@@ -275,21 +289,21 @@ function App() {
   // Remove elements helper
   const removeConvenienceFee = () => {
     setOptions((prev) => {
-      const { convenienceFee, ...rest } = prev;
+      const { convenienceFee: _, ...rest } = prev;
       return rest as EthioQROptions;
     });
   };
 
   const removeAdditionalData = () => {
     setOptions((prev) => {
-      const { additionalData, ...rest } = prev;
+      const { additionalData: _, ...rest } = prev;
       return rest as EthioQROptions;
     });
   };
 
   const removeLanguageTemplate = () => {
     setOptions((prev) => {
-      const { languageTemplate, ...rest } = prev;
+      const { languageTemplate: _, ...rest } = prev;
       return rest as EthioQROptions;
     });
   };
@@ -298,8 +312,8 @@ function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
-      {/* Header */}
-      <header className="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50 px-6 py-4">
+      {/* Header - Fluid static layout (not sticky) */}
+      <header className="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md px-6 py-4">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-indigo-600 rounded-xl shadow-lg shadow-indigo-600/30 text-white">
@@ -316,26 +330,28 @@ function App() {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => setActiveTab('create')}
+            <Button
+              onPress={() => setActiveTab('create')}
+              variant={activeTab === 'create' ? 'primary' : 'secondary'}
               className={`px-4 py-2 text-sm font-semibold rounded-lg transition-all ${
                 activeTab === 'create'
                   ? 'bg-slate-800 text-white border border-slate-700 shadow-inner'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-400 hover:text-white bg-transparent'
               }`}
             >
               Decoder & Generator Dashboard
-            </button>
-            <button
-              onClick={() => setActiveTab('presets')}
+            </Button>
+            <Button
+              onPress={() => setActiveTab('presets')}
+              variant={activeTab === 'presets' ? 'primary' : 'secondary'}
               className={`px-4 py-2 text-sm font-semibold rounded-lg transition-all ${
                 activeTab === 'presets'
                   ? 'bg-slate-800 text-white border border-slate-700 shadow-inner'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-400 hover:text-white bg-transparent'
               }`}
             >
               Interactive Presets
-            </button>
+            </Button>
           </div>
         </div>
       </header>
@@ -345,74 +361,77 @@ function App() {
         {activeTab === 'presets' ? (
           /* Presets View */
           <div className="lg:col-span-12 space-y-6">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-              <div className="flex items-center gap-2.5 mb-4 text-indigo-400">
+            <Card className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+              <CardHeader className="flex items-center gap-2.5 mb-4 text-indigo-400">
                 <Sparkles className="w-6 h-6" />
-                <h2 className="text-xl font-bold">Standard Ethiopian payment QR Presets</h2>
-              </div>
-              <p className="text-slate-400 text-sm max-w-3xl mb-6">
-                EthioQR is compliant with the National Bank of Ethiopia (NBE) and EthSwitch interoperable P2M standards.
-                Select one of the validated EMVCo-compliant templates below to inspect, customize, or regenerate instantly.
-              </p>
+                <CardTitle className="text-xl font-bold">Standard Ethiopian payment QR Presets</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CardDescription className="text-slate-400 text-sm max-w-3xl mb-6">
+                  EthioQR is compliant with the National Bank of Ethiopia (NBE) and EthSwitch interoperable P2M standards.
+                  Select one of the validated EMVCo-compliant templates below to inspect, customize, or regenerate instantly.
+                </CardDescription>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {QR_PRESETS.map((preset) => (
-                  <div
-                    key={preset.name}
-                    className="flex flex-col justify-between border border-slate-800 bg-slate-950/80 hover:border-slate-700 rounded-xl p-5 transition-all group"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className={`px-2.5 py-0.5 text-xs font-bold rounded-full ${
-                          preset.options.type === 'Dynamic'
-                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                            : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
-                        }`}>
-                          {preset.options.type} QR
-                        </span>
-                        <span className="text-xs text-slate-500 bg-slate-900 px-2 py-0.5 rounded border border-slate-800 font-mono">
-                          Tag 01: {preset.options.type === 'Dynamic' ? '12' : '11'}
-                        </span>
-                      </div>
-                      <h3 className="text-lg font-bold text-white group-hover:text-indigo-400 transition-colors">
-                        {preset.name}
-                      </h3>
-                      <p className="text-xs text-slate-400 mt-2 line-clamp-2 leading-relaxed">
-                        {preset.description}
-                      </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {QR_PRESETS.map((preset) => (
+                    <div
+                      key={preset.name}
+                      className="flex flex-col justify-between border border-slate-800 bg-slate-950/80 hover:border-slate-700 rounded-xl p-5 transition-all group"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <span className={`px-2.5 py-0.5 text-xs font-bold rounded-full ${
+                            preset.options.type === 'Dynamic'
+                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                              : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
+                          }`}>
+                            {preset.options.type} QR
+                          </span>
+                          <span className="text-xs text-slate-500 bg-slate-900 px-2 py-0.5 rounded border border-slate-800 font-mono">
+                            Tag 01: {preset.options.type === 'Dynamic' ? '12' : '11'}
+                          </span>
+                        </div>
+                        <h3 className="text-lg font-bold text-white group-hover:text-indigo-400 transition-colors">
+                          {preset.name}
+                        </h3>
+                        <p className="text-xs text-slate-400 mt-2 line-clamp-2 leading-relaxed">
+                          {preset.description}
+                        </p>
 
-                      {/* Presets Spec Overview */}
-                      <div className="mt-4 grid grid-cols-2 gap-2 text-[11px] font-mono text-slate-400 border-t border-slate-900 pt-3">
-                        <div>
-                          <span className="text-slate-500 block">Merchant:</span>
-                          <span className="text-white truncate block">{preset.options.merchantName}</span>
-                        </div>
-                        <div>
-                          <span className="text-slate-500 block">Bank BIC:</span>
-                          <span className="text-white block">{preset.options.ipsEtAccount.bic}</span>
-                        </div>
-                        {preset.options.amount !== undefined && (
-                          <div className="col-span-2">
-                            <span className="text-slate-500">Amount: </span>
-                            <span className="text-emerald-400 font-bold">{preset.options.amount} ETB</span>
+                        {/* Presets Spec Overview */}
+                        <div className="mt-4 grid grid-cols-2 gap-2 text-[11px] font-mono text-slate-400 border-t border-slate-900 pt-3">
+                          <div>
+                            <span className="text-slate-500 block">Merchant:</span>
+                            <span className="text-white truncate block">{preset.options.merchantName}</span>
                           </div>
-                        )}
+                          <div>
+                            <span className="text-slate-500 block">Bank BIC:</span>
+                            <span className="text-white block">{preset.options.ipsEtAccount.bic}</span>
+                          </div>
+                          {preset.options.amount !== undefined && (
+                            <div className="col-span-2">
+                              <span className="text-slate-500">Amount: </span>
+                              <span className="text-emerald-400 font-bold">{preset.options.amount} ETB</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="mt-5 pt-3 border-t border-slate-900/60 flex justify-end">
+                        <Button
+                          onPress={() => handleLoadPreset(preset.options)}
+                          variant="primary"
+                          className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition shadow-md shadow-indigo-600/10"
+                        >
+                          Load and Edit
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Button>
                       </div>
                     </div>
-
-                    <div className="mt-5 pt-3 border-t border-slate-900/60 flex justify-end">
-                      <button
-                        onClick={() => handleLoadPreset(preset.options)}
-                        className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition shadow-md shadow-indigo-600/10"
-                      >
-                        Load and Edit
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
           </div>
         ) : (
           /* Decoder & Generator Dashboard View */
@@ -421,66 +440,77 @@ function App() {
             <div className="lg:col-span-7 space-y-6">
 
               {/* Decode Box */}
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-                <div className="flex items-center gap-2 mb-3 text-indigo-400">
+              <Card className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <CardHeader className="flex items-center gap-2 mb-3 text-indigo-400">
                   <Upload className="w-5 h-5" />
-                  <h2 className="text-base font-bold">Import / Decode Existing EthioQR</h2>
-                </div>
-                <p className="text-xs text-slate-400 mb-4">
-                  Upload a payment QR image, or paste an EMVCo payload string to extract merchant credentials, payments, and extra tags instantly.
-                </p>
+                  <CardTitle className="text-base font-bold">Import / Decode Existing EthioQR</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-xs text-slate-400 mb-4">
+                    Upload a payment QR image, or paste an EMVCo payload string to extract merchant credentials, payments, and extra tags instantly.
+                  </CardDescription>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* File Upload Box */}
-                  <div
-                    onClick={() => fileInputRef.current?.click()}
-                    className="border-2 border-dashed border-slate-800 hover:border-indigo-500/50 bg-slate-950/50 rounded-xl p-4 text-center cursor-pointer transition-all flex flex-col items-center justify-center min-h-[110px]"
-                  >
-                    <Upload className="w-6 h-6 text-slate-400 mb-2 group-hover:text-indigo-400" />
-                    <span className="text-xs font-bold text-slate-300">Upload QR Image</span>
-                    <span className="text-[10px] text-slate-500 mt-1">PNG, JPG, WebP</span>
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleFileUpload}
-                      accept="image/*"
-                      className="hidden"
-                    />
-                  </div>
-
-                  {/* Raw Payload Input Box */}
-                  <form onSubmit={handleRawPayloadSubmit} className="flex flex-col gap-2">
-                    <textarea
-                      value={rawPayloadInput}
-                      onChange={(e) => setRawPayloadInput(e.target.value)}
-                      placeholder="Paste raw EMVCo payload (e.g. 00020101021128520032...)"
-                      className="flex-1 w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-[11px] font-mono focus:outline-none focus:border-indigo-500 resize-none min-h-[80px]"
-                    />
-                    <button
-                      type="submit"
-                      disabled={!rawPayloadInput.trim()}
-                      className="w-full py-1.5 px-3 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5"
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* File Upload Box */}
+                    <div
+                      onClick={() => fileInputRef.current?.click()}
+                      className="border-2 border-dashed border-slate-800 hover:border-indigo-500/50 bg-slate-950/50 rounded-xl p-4 text-center cursor-pointer transition-all flex flex-col items-center justify-center min-h-[110px]"
                     >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                      Decode String
-                    </button>
-                  </form>
-                </div>
+                      <Upload className="w-6 h-6 text-slate-400 mb-2 group-hover:text-indigo-400" />
+                      <span className="text-xs font-bold text-slate-300">Upload QR Image</span>
+                      <span className="text-[10px] text-slate-500 mt-1">PNG, JPG, WebP</span>
+                      <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleFileUpload}
+                        accept="image/*"
+                        className="hidden"
+                      />
+                    </div>
 
-                {decodeError && (
-                  <div className="mt-3 p-2.5 bg-red-950/50 border border-red-500/30 text-red-400 rounded-xl text-xs flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-                    <span>{decodeError}</span>
+                    {/* Raw Payload Input Box */}
+                    <form onSubmit={handleRawPayloadSubmit} className="flex flex-col gap-2">
+                      <TextField className="flex-1 w-full">
+                        <TextArea
+                          value={rawPayloadInput}
+                          onChange={(e) => setRawPayloadInput(e.target.value)}
+                          placeholder="Paste raw EMVCo payload (e.g. 00020101021128520032...)"
+                          className="flex-1 w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-[11px] font-mono focus:outline-none focus:border-indigo-500 resize-none min-h-[80px]"
+                        />
+                      </TextField>
+                      <Button
+                        type="submit"
+                        isDisabled={!rawPayloadInput.trim()}
+                        variant="primary"
+                        className="w-full py-1.5 px-3 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        Decode String
+                      </Button>
+                    </form>
                   </div>
-                )}
 
-                {decodeSuccess && (
-                  <div className="mt-3 p-2.5 bg-emerald-950/50 border border-emerald-500/30 text-emerald-400 rounded-xl text-xs flex items-center gap-2">
-                    <Check className="w-4 h-4 flex-shrink-0" />
-                    <span>QR successfully decoded! You can now edit the credentials below.</span>
-                  </div>
-                )}
-              </div>
+                  {decodeError && (
+                    <Alert status="danger" className="mt-3 text-xs">
+                      <AlertTitle className="font-bold flex items-center gap-1.5 text-red-400">
+                        <AlertTriangle className="w-4 h-4" /> Import Failed
+                      </AlertTitle>
+                      <AlertDescription className="text-red-300">{decodeError}</AlertDescription>
+                    </Alert>
+                  )}
+
+                  {decodeSuccess && (
+                    <Alert status="success" className="mt-3 text-xs">
+                      <AlertTitle className="font-bold flex items-center gap-1.5 text-emerald-400">
+                        <Check className="w-4 h-4" /> Success
+                      </AlertTitle>
+                      <AlertDescription className="text-emerald-300">
+                        QR successfully decoded! You can now edit the credentials below.
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                </CardContent>
+              </Card>
 
               {/* Edit Options Form */}
               <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
@@ -489,13 +519,14 @@ function App() {
                     <QrCode className="w-5 h-5" />
                     <h2 className="text-base font-bold">QR Credentials & Metadata</h2>
                   </div>
-                  <button
-                    onClick={() => setOptions({ ...DEFAULT_OPTIONS })}
-                    className="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition"
+                  <Button
+                    onPress={() => setOptions({ ...DEFAULT_OPTIONS })}
+                    variant="secondary"
+                    className="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition bg-transparent border-none"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Reset Form
-                  </button>
+                  </Button>
                 </div>
 
                 {/* QR Type Selection */}
@@ -569,27 +600,31 @@ function App() {
                       <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                         Bank BIC (8 or 11 chars)
                       </label>
-                      <input
-                        type="text"
-                        value={options.ipsEtAccount.bic}
-                        onChange={(e) => updateAccount('bic', e.target.value)}
-                        placeholder="e.g. CBETETAA"
-                        maxLength={11}
-                        className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
-                      />
+                      <TextField className="w-full">
+                        <Input
+                          type="text"
+                          value={options.ipsEtAccount.bic}
+                          onChange={(e) => updateAccount('bic', e.target.value)}
+                          placeholder="e.g. CBETETAA"
+                          maxLength={11}
+                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                        />
+                      </TextField>
                     </div>
                     <div>
                       <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                         Account Number
                       </label>
-                      <input
-                        type="text"
-                        value={options.ipsEtAccount.accountNumber}
-                        onChange={(e) => updateAccount('accountNumber', e.target.value)}
-                        placeholder="e.g. 1000123456789"
-                        maxLength={24}
-                        className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
-                      />
+                      <TextField className="w-full">
+                        <Input
+                          type="text"
+                          value={options.ipsEtAccount.accountNumber}
+                          onChange={(e) => updateAccount('accountNumber', e.target.value)}
+                          placeholder="e.g. 1000123456789"
+                          maxLength={24}
+                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                        />
+                      </TextField>
                     </div>
                     <div className="md:col-span-2">
                       <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center justify-between">
@@ -602,14 +637,16 @@ function App() {
                           Use default Guid
                         </button>
                       </label>
-                      <input
-                        type="text"
-                        value={options.ipsEtAccount.guid}
-                        onChange={(e) => updateAccount('guid', e.target.value)}
-                        placeholder="e.g. 581b314e257f41bfbbdc6384daa31d16"
-                        maxLength={32}
-                        className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
-                      />
+                      <TextField className="w-full">
+                        <Input
+                          type="text"
+                          value={options.ipsEtAccount.guid}
+                          onChange={(e) => updateAccount('guid', e.target.value)}
+                          placeholder="e.g. 581b314e257f41bfbbdc6384daa31d16"
+                          maxLength={32}
+                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                        />
+                      </TextField>
                     </div>
                   </div>
                 </div>
@@ -626,42 +663,48 @@ function App() {
                       <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                         Merchant Name (Max 25 chars)
                       </label>
-                      <input
-                        type="text"
-                        value={options.merchantName}
-                        onChange={(e) => setOptions((prev) => ({ ...prev, merchantName: e.target.value }))}
-                        placeholder="e.g. Tewodros Shop"
-                        maxLength={25}
-                        className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-medium text-slate-200 focus:outline-none focus:border-indigo-500"
-                      />
+                      <TextField className="w-full">
+                        <Input
+                          type="text"
+                          value={options.merchantName}
+                          onChange={(e) => setOptions((prev) => ({ ...prev, merchantName: e.target.value }))}
+                          placeholder="e.g. Tewodros Shop"
+                          maxLength={25}
+                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-medium text-slate-200 focus:outline-none focus:border-indigo-500"
+                        />
+                      </TextField>
                     </div>
 
                     <div>
                       <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                         Merchant City (Max 15 chars)
                       </label>
-                      <input
-                        type="text"
-                        value={options.merchantCity}
-                        onChange={(e) => setOptions((prev) => ({ ...prev, merchantCity: e.target.value }))}
-                        placeholder="e.g. ADDIS ABABA"
-                        maxLength={15}
-                        className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-medium text-slate-200 focus:outline-none focus:border-indigo-500"
-                      />
+                      <TextField className="w-full">
+                        <Input
+                          type="text"
+                          value={options.merchantCity}
+                          onChange={(e) => setOptions((prev) => ({ ...prev, merchantCity: e.target.value }))}
+                          placeholder="e.g. ADDIS ABABA"
+                          maxLength={15}
+                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-medium text-slate-200 focus:outline-none focus:border-indigo-500"
+                        />
+                      </TextField>
                     </div>
 
                     <div>
                       <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                         Category Code (MCC Tag 52)
                       </label>
-                      <input
-                        type="text"
-                        value={options.merchantCategoryCode}
-                        onChange={(e) => setOptions((prev) => ({ ...prev, merchantCategoryCode: e.target.value }))}
-                        placeholder="e.g. 5999"
-                        maxLength={4}
-                        className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
-                      />
+                      <TextField className="w-full">
+                        <Input
+                          type="text"
+                          value={options.merchantCategoryCode}
+                          onChange={(e) => setOptions((prev) => ({ ...prev, merchantCategoryCode: e.target.value }))}
+                          placeholder="e.g. 5999"
+                          maxLength={4}
+                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                        />
+                      </TextField>
                     </div>
 
                     {options.type === 'Dynamic' && (
@@ -670,14 +713,16 @@ function App() {
                           <DollarSign className="w-3 h-3" />
                           <span>Amount (ETB - Birr)</span>
                         </label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          value={options.amount !== undefined ? options.amount : ''}
-                          onChange={(e) => setOptions((prev) => ({ ...prev, amount: e.target.value }))}
-                          placeholder="e.g. 450.00"
-                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono font-bold text-slate-200 focus:outline-none focus:border-indigo-500"
-                        />
+                        <TextField className="w-full">
+                          <Input
+                            type="number"
+                            step="0.01"
+                            value={options.amount !== undefined ? options.amount : ''}
+                            onChange={(e) => setOptions((prev) => ({ ...prev, amount: e.target.value }))}
+                            placeholder="e.g. 450.00"
+                            className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono font-bold text-slate-200 focus:outline-none focus:border-indigo-500"
+                          />
+                        </TextField>
                       </div>
                     )}
                   </div>
@@ -752,12 +797,14 @@ function App() {
                           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                             Fixed convenience amount (Birr)
                           </label>
-                          <input
-                            type="text"
-                            value={(options.convenienceFee as any).amount || ''}
-                            onChange={(e) => handleConvenienceFeeChange('fixed', e.target.value)}
-                            className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
-                          />
+                          <TextField className="w-full">
+                            <Input
+                              type="text"
+                              value={(options.convenienceFee as any).amount || ''}
+                              onChange={(e) => handleConvenienceFeeChange('fixed', e.target.value)}
+                              className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                            />
+                          </TextField>
                         </div>
                       )}
 
@@ -766,12 +813,14 @@ function App() {
                           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                             Percentage Tip value (e.g. 5 = 5%)
                           </label>
-                          <input
-                            type="text"
-                            value={(options.convenienceFee as any).percent || ''}
-                            onChange={(e) => handleConvenienceFeeChange('percentage', e.target.value)}
-                            className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
-                          />
+                          <TextField className="w-full">
+                            <Input
+                              type="text"
+                              value={(options.convenienceFee as any).percent || ''}
+                              onChange={(e) => handleConvenienceFeeChange('percentage', e.target.value)}
+                              className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                            />
+                          </TextField>
                         </div>
                       )}
                     </div>
@@ -810,88 +859,102 @@ function App() {
                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                           Purpose of transaction
                         </label>
-                        <input
-                          type="text"
-                          value={options.additionalData.purposeOfTransaction || ''}
-                          onChange={(e) => updateAdditionalData('purposeOfTransaction', e.target.value)}
-                          placeholder="Mandatory per EthSwitch"
-                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-                        />
+                        <TextField className="w-full">
+                          <Input
+                            type="text"
+                            value={options.additionalData.purposeOfTransaction || ''}
+                            onChange={(e) => updateAdditionalData('purposeOfTransaction', e.target.value)}
+                            placeholder="Mandatory per EthSwitch"
+                            className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                          />
+                        </TextField>
                       </div>
 
                       <div>
                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                           Mobile / Phone Number (e.g. For Mobile Top-Up)
                         </label>
-                        <input
-                          type="text"
-                          value={options.additionalData.mobileNumber || ''}
-                          onChange={(e) => updateAdditionalData('mobileNumber', e.target.value)}
-                          placeholder="e.g. 0911234567"
-                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-                        />
+                        <TextField className="w-full">
+                          <Input
+                            type="text"
+                            value={options.additionalData.mobileNumber || ''}
+                            onChange={(e) => updateAdditionalData('mobileNumber', e.target.value)}
+                            placeholder="e.g. 0911234567"
+                            className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                          />
+                        </TextField>
                       </div>
 
                       <div>
                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                           Bill / Invoice number
                         </label>
-                        <input
-                          type="text"
-                          value={options.additionalData.billNumber || ''}
-                          onChange={(e) => updateAdditionalData('billNumber', e.target.value)}
-                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-                        />
+                        <TextField className="w-full">
+                          <Input
+                            type="text"
+                            value={options.additionalData.billNumber || ''}
+                            onChange={(e) => updateAdditionalData('billNumber', e.target.value)}
+                            className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                          />
+                        </TextField>
                       </div>
 
                       <div>
                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                           Store / Branch label
                         </label>
-                        <input
-                          type="text"
-                          value={options.additionalData.storeLabel || ''}
-                          onChange={(e) => updateAdditionalData('storeLabel', e.target.value)}
-                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-                        />
+                        <TextField className="w-full">
+                          <Input
+                            type="text"
+                            value={options.additionalData.storeLabel || ''}
+                            onChange={(e) => updateAdditionalData('storeLabel', e.target.value)}
+                            className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                          />
+                        </TextField>
                       </div>
 
                       <div>
                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                           Due Date (DDMMYYYY)
                         </label>
-                        <input
-                          type="text"
-                          value={options.additionalData.dueDate || ''}
-                          onChange={(e) => updateAdditionalData('dueDate', e.target.value)}
-                          placeholder="e.g. 31122024"
-                          maxLength={8}
-                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
-                        />
+                        <TextField className="w-full">
+                          <Input
+                            type="text"
+                            value={options.additionalData.dueDate || ''}
+                            onChange={(e) => updateAdditionalData('dueDate', e.target.value)}
+                            placeholder="e.g. 31122024"
+                            maxLength={8}
+                            className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                          />
+                        </TextField>
                       </div>
 
                       <div>
                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                           Amount after due date
                         </label>
-                        <input
-                          type="text"
-                          value={options.additionalData.amountAfterDueDate || ''}
-                          onChange={(e) => updateAdditionalData('amountAfterDueDate', e.target.value)}
-                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
-                        />
+                        <TextField className="w-full">
+                          <Input
+                            type="text"
+                            value={options.additionalData.amountAfterDueDate || ''}
+                            onChange={(e) => updateAdditionalData('amountAfterDueDate', e.target.value)}
+                            className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                          />
+                        </TextField>
                       </div>
 
                       <div>
                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                           Terminal / POS ID
                         </label>
-                        <input
-                          type="text"
-                          value={options.additionalData.terminalLabel || ''}
-                          onChange={(e) => updateAdditionalData('terminalLabel', e.target.value)}
-                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-                        />
+                        <TextField className="w-full">
+                          <Input
+                            type="text"
+                            value={options.additionalData.terminalLabel || ''}
+                            onChange={(e) => updateAdditionalData('terminalLabel', e.target.value)}
+                            className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                          />
+                        </TextField>
                       </div>
                     </div>
                   )}
@@ -929,25 +992,29 @@ function App() {
                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                           Lang preference (defaults to AM)
                         </label>
-                        <input
-                          type="text"
-                          value={options.languageTemplate.languagePreference}
-                          onChange={(e) => updateLanguageTemplate('languagePreference', e.target.value)}
-                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold text-slate-200 focus:outline-none focus:border-indigo-500"
-                        />
+                        <TextField className="w-full">
+                          <Input
+                            type="text"
+                            value={options.languageTemplate.languagePreference}
+                            onChange={(e) => updateLanguageTemplate('languagePreference', e.target.value)}
+                            className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold text-slate-200 focus:outline-none focus:border-indigo-500"
+                          />
+                        </TextField>
                       </div>
 
                       <div>
                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                           Alternate Merchant Name (Amharic)
                         </label>
-                        <input
-                          type="text"
-                          value={options.languageTemplate.alternateMerchantName}
-                          onChange={(e) => updateLanguageTemplate('alternateMerchantName', e.target.value)}
-                          placeholder="e.g. ቴዎድሮስ ሱፐርማርኬት"
-                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500"
-                        />
+                        <TextField className="w-full">
+                          <Input
+                            type="text"
+                            value={options.languageTemplate.alternateMerchantName}
+                            onChange={(e) => updateLanguageTemplate('alternateMerchantName', e.target.value)}
+                            placeholder="e.g. ቴዎድሮስ ሱፐርማርኬት"
+                            className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500"
+                          />
+                        </TextField>
                       </div>
                     </div>
                   )}
@@ -965,41 +1032,47 @@ function App() {
                       <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                         End-to-End Transaction ID (Tag 84)
                       </label>
-                      <input
-                        type="text"
-                        value={options.endToEndId || ''}
-                        onChange={(e) => setOptions((prev) => ({ ...prev, endToEndId: e.target.value }))}
-                        placeholder="e.g. E2E20240427TAXRTP00000000001"
-                        maxLength={35}
-                        className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
-                      />
+                      <TextField className="w-full">
+                        <Input
+                          type="text"
+                          value={options.endToEndId || ''}
+                          onChange={(e) => setOptions((prev) => ({ ...prev, endToEndId: e.target.value }))}
+                          placeholder="e.g. E2E20240427TAXRTP00000000001"
+                          maxLength={35}
+                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                        />
+                      </TextField>
                     </div>
 
                     <div>
                       <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                         Transaction Context (Tag 80)
                       </label>
-                      <input
-                        type="text"
-                        value={options.transactionContext || ''}
-                        onChange={(e) => setOptions((prev) => ({ ...prev, transactionContext: e.target.value }))}
-                        placeholder="Free text - Max 50 chars"
-                        maxLength={50}
-                        className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-                      />
+                      <TextField className="w-full">
+                        <Input
+                          type="text"
+                          value={options.transactionContext || ''}
+                          onChange={(e) => setOptions((prev) => ({ ...prev, transactionContext: e.target.value }))}
+                          placeholder="Free text - Max 50 chars"
+                          maxLength={50}
+                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                        />
+                      </TextField>
                     </div>
 
                     <div>
                       <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                         Transaction Type Code (TTC Tag 85)
                       </label>
-                      <input
-                        type="text"
-                        value={options.transactionTypeCode || ''}
-                        onChange={(e) => setOptions((prev) => ({ ...prev, transactionTypeCode: e.target.value }))}
-                        placeholder="e.g. TTC value"
-                        className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
-                      />
+                      <TextField className="w-full">
+                        <Input
+                          type="text"
+                          value={options.transactionTypeCode || ''}
+                          onChange={(e) => setOptions((prev) => ({ ...prev, transactionTypeCode: e.target.value }))}
+                          placeholder="e.g. TTC value"
+                          className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                        />
+                      </TextField>
                     </div>
                   </div>
                 </div>
@@ -1010,19 +1083,20 @@ function App() {
             {/* Right Column: QR Generator Live Preview & Tag Inspector */}
             <div className="lg:col-span-5 space-y-6">
 
-              {/* Live Preview Card */}
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl sticky top-24 space-y-5">
+              {/* Live Preview Card - Fluid static layout (not sticky) */}
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
                 <div className="text-center border-b border-slate-800 pb-4">
                   <h2 className="text-base font-bold text-slate-200">Payment QR Code Preview</h2>
                   <p className="text-[10px] text-slate-400 mt-1">Generated dynamically from standard EMVCo rules</p>
                 </div>
 
                 {generationError ? (
-                  <div className="p-4 bg-red-950/40 border border-red-500/30 text-red-400 rounded-xl text-xs space-y-2 text-center">
-                    <AlertTriangle className="w-8 h-8 text-red-500 mx-auto" />
-                    <p className="font-bold">Generation Failed</p>
-                    <p>{generationError}</p>
-                  </div>
+                  <Alert status="danger" className="p-4 text-xs text-center flex flex-col items-center justify-center gap-2">
+                    <AlertTitle className="font-bold text-red-400 flex items-center gap-1.5">
+                      <AlertTriangle className="w-5 h-5 text-red-500" /> Generation Failed
+                    </AlertTitle>
+                    <AlertDescription className="text-red-300">{generationError}</AlertDescription>
+                  </Alert>
                 ) : (
                   <div className="flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-slate-800 max-w-[260px] mx-auto shadow-inner relative group">
                     {qrBase64 ? (
@@ -1074,13 +1148,14 @@ function App() {
 
                 {/* Download and Share Controls */}
                 <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => copyToClipboard(qrPayload)}
+                  <Button
+                    onPress={() => copyToClipboard(qrPayload)}
+                    variant="secondary"
                     className="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5"
                   >
                     {copiedPayload ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
                     <span>{copiedPayload ? 'Copied' : 'Copy Payload'}</span>
-                  </button>
+                  </Button>
 
                   <a
                     href={qrBase64}
